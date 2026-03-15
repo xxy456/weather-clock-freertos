@@ -1,6 +1,5 @@
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 #include "FreeRTOS.h"
 #include "task.h"
@@ -12,6 +11,11 @@
 #include "weather.h"
 #include "page.h"
 #include "app.h"
+
+#define LOG_TAG "app"
+#define LOG_LVL ELOG_LVL_INFO
+#include "elog.h"
+
 
 #define MILLISECONDS(x) (x)
 #define SECONDS(x)      MILLISECONDS((x) * 1000)
@@ -48,19 +52,19 @@ static void time_sync(void)
     esp_date_time_t esp_date = { 0 };
     if (!esp_at_sntp_get_time(&esp_date))
     {
-        printf("[SNTP] get time failed\n");
+        log_e("[SNTP] get time failed");
         restart_sync_delay = SECONDS(1);
         goto err;
     }
     
     if (esp_date.year < 2000)
     {
-        printf("[SNTP] invalid date formate\n");
+        log_e("[SNTP] invalid date formate");
         restart_sync_delay = SECONDS(1);
         goto err;
     }
-    
-    printf("[SNTP] sync time: %04u-%02u-%02u %02u:%02u:%02u (%d)\n",
+
+    log_i("[SNTP] sync time: %04u-%02u-%02u %02u:%02u:%02u (%d)",
         esp_date.year, esp_date.month, esp_date.day,
         esp_date.hour, esp_date.minute, esp_date.second, esp_date.weekday);
     
@@ -84,7 +88,7 @@ static void wifi_update(void)
     esp_wifi_info_t info = { 0 };
     if (!esp_at_get_wifi_info(&info))
     {
-        printf("[AT] wifi info get failed\n");
+        log_e("[AT] wifi info get failed");
         return;
     }
     
@@ -100,14 +104,14 @@ static void wifi_update(void)
     
     if (info.connected)
     {
-        printf("[WIFI] connected to %s\n", info.ssid);
-        printf("[WIFI] SSID: %s, BSSID: %s, Channel: %d, RSSI: %d\n",
+        log_i("[WIFI] connected to %s", info.ssid);
+        log_i("[WIFI] SSID: %s, BSSID: %s, Channel: %d, RSSI: %d",
                 info.ssid, info.bssid, info.channel, info.rssi);
         main_page_redraw_wifi_ssid(info.ssid);
     }
     else
     {
-        printf("[WIFI] disconnected from %s\n", last_info.ssid);
+        log_w("[WIFI] disconnected from %s", last_info.ssid);
         main_page_redraw_wifi_ssid("wifi lost");
     }
     
@@ -142,13 +146,13 @@ static void inner_update(void)
     
     if (!aht20_start_measurement())
     {
-        printf("[AHT20] start measurement failed\n");
+        log_e("[AHT20] start measurement failed");
         return;
     }
     
     if (!aht20_wait_for_measurement())
     {
-        printf("[AHT20] wait for measurement failed\n");
+        log_e("[AHT20] wait for measurement failed");
         return;
     }
     
@@ -156,7 +160,7 @@ static void inner_update(void)
     
     if (!aht20_read_measurement(&temperature, &humidity))
     {
-        printf("[AHT20] read measurement failed\n");
+        log_e("[AHT20] read measurement failed");
         return;
     }
     
@@ -167,8 +171,8 @@ static void inner_update(void)
     
     last_temperature = temperature;
     last_humidity = humidity;
-    
-    printf("[AHT20] Temperature: %.1f, Humidity: %.1f\n", temperature, humidity);
+
+    log_i("[AHT20] Temperature: %.1f, Humidity: %.1f", temperature, humidity);
     main_page_redraw_inner_temperature(temperature);
     main_page_redraw_inner_humidity(humidity);
 }
@@ -182,13 +186,13 @@ static void outdoor_update(void)
     const char *weather_http_response = esp_at_http_get(weather_url);
     if (weather_http_response == NULL)
     {
-        printf("[WEATHER] http error\n");
+        log_e("[WEATHER] http error");
         return;
     }
     
     if (!parse_seniverse_response(weather_http_response, &weather))
     {
-        printf("[WEATHER] parse failed\n");
+        log_e("[WEATHER] parse failed");
         return;
     }
     
@@ -198,7 +202,7 @@ static void outdoor_update(void)
     }
     
     memcpy(&last_weather, &weather, sizeof(weather_info_t));
-    printf("[WEATHER] %s, %s, %.1f\n", weather.city, weather.weather, weather.temperature);
+    log_i("[WEATHER] %s, %s, %.1f", weather.city, weather.weather, weather.temperature);
     
     main_page_redraw_outdoor_temperature(weather.temperature);
     main_page_redraw_outdoor_weather_icon(weather.weather_code);
@@ -214,7 +218,7 @@ static void app_work(void *param)
 
 static void work_timer_cb(TimerHandle_t timer)
 {
-    app_job_t job = (app_job_t)pvTimerGetTimerID(timer); // 获取的是函数地址，然后转成typedef void (*app_job_t)(void);
+    app_job_t job = (app_job_t)pvTimerGetTimerID(timer);
     workqueue_run(app_work, job);
 }
 

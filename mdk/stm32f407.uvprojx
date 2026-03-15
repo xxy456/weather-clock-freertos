@@ -134,11 +134,11 @@
             <RunIndependent>0</RunIndependent>
             <UpdateFlashBeforeDebugging>1</UpdateFlashBeforeDebugging>
             <Capability>1</Capability>
-            <DriverSelection>-1</DriverSelection>
+            <DriverSelection>4096</DriverSelection>
           </Flash1>
           <bUseTDR>1</bUseTDR>
           <Flash2>BIN\UL2CM3.DLL</Flash2>
-          <Flash3></Flash3>
+          <Flash3>"" ()</Flash3>
           <Flash4></Flash4>
           <pFcarmOut></pFcarmOut>
           <pFcarmGrp></pFcarmGrp>
@@ -338,9 +338,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>STM32F40_41xxx,USE_STDPERIPH_DRIVER,HSE_VALUE=8000000</Define>
+              <Define>STM32F40_41xxx,USE_STDPERIPH_DRIVER,HSE_VALUE=8000000,SHELL_CFG_USER=\"shell_cfg_user.h\"</Define>
               <Undefine></Undefine>
-              <IncludePath>..\app;..\app\font;..\app\image;..\app\page;..\driver\tim_delay;..\driver\rtc;..\driver\console;..\driver\aht20;..\driver\st7789;..\driver\esp_at;..\firmware\cmsis\core;..\firmware\cmsis\device;..\firmware\driver\inc;..\third_lib\freertos\include;..\third_lib\freertos\portable;..\driver\led</IncludePath>
+              <IncludePath>..\app;..\app\component;..\app\font;..\app\image;..\app\page;..\driver\led;..\driver\tim_delay;..\driver\rtc;..\driver\console;..\driver\aht20;..\driver\st7789;..\driver\esp_at;..\firmware\cmsis\core;..\firmware\cmsis\device;..\firmware\driver\inc;..\third_lib\freertos\include;..\third_lib\freertos\portable;..\third_lib\easylogger\inc;..\third_lib\lettershell</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -418,6 +418,26 @@
               <FileName>workqueue.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\app\workqueue.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>app/component</GroupName>
+          <Files>
+            <File>
+              <FileName>component.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\component\component.c</FilePath>
+            </File>
+            <File>
+              <FileName>logger.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\component\logger.c</FilePath>
+            </File>
+            <File>
+              <FileName>sheller.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\component\sheller.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -868,6 +888,61 @@
               <FileName>port.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\third_lib\freertos\portable\port.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>third_lib/easylogger</GroupName>
+          <Files>
+            <File>
+              <FileName>elog.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\easylogger\src\elog.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog_utils.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\easylogger\src\elog_utils.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog_async.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\easylogger\src\elog_async.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog_buf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\easylogger\src\elog_buf.c</FilePath>
+            </File>
+            <File>
+              <FileName>elog_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\easylogger\port\elog_port.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>third_lib/lettershell</GroupName>
+          <Files>
+            <File>
+              <FileName>shell.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\lettershell\shell.c</FilePath>
+            </File>
+            <File>
+              <FileName>shell_cmd_list.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\lettershell\shell_cmd_list.c</FilePath>
+            </File>
+            <File>
+              <FileName>shell_companion.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\lettershell\shell_companion.c</FilePath>
+            </File>
+            <File>
+              <FileName>shell_ext.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\third_lib\lettershell\shell_ext.c</FilePath>
             </File>
           </Files>
         </Group>

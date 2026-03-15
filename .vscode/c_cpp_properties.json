@@ -1,27 +1,37 @@
 {
     "configurations": [
         {
-            "name": "xxy_emcode",
+            "name": "MHProCode",
             "includePath": [
-                "app/**",
-                "driver/**",
-                "third_lib/freertos/**",
-                "firmware/driver/inc",
+                "app",
+                "app/component",
+                "app/font",
+                "app/image",
+                "app/page",
+                "driver/led",
+                "driver/tim_delay",
+                "driver/rtc",
+                "driver/console",
+                "driver/aht20",
+                "driver/st7789",
+                "driver/esp_at",
                 "firmware/cmsis/core",
-                "firmware/cmsis/device"
+                "firmware/cmsis/device",
+                "firmware/driver/inc",
+                "third_lib/freertos/include",
+                "third_lib/freertos/portable",
+                "third_lib/easylogger/inc",
+                "third_lib/lettershell"
             ],
             "defines": [
-                "_DEBUG",
-                "UNICODE",
-                "_UNICODE",
                 "STM32F40_41xxx",
-                "USE_STDPERIPH_DRIVER"
+                "USE_STDPERIPH_DRIVER",
+                "HSE_VALUE=8000000"
             ],
-            "windowsSdkVersion": "10.0.17763.0",
-            "compilerPath": "D:/gcc-arm/bin/arm-none-eabi-gcc.exe",  // 添加自己的gcc路径
+            "compilerPath": "D:/gcc-arm/bin/arm-none-eabi-gcc.exe",
+            "intelliSenseMode": "windows-gcc-arm",
             "cStandard": "c99",
             "cppStandard": "c++11",
-            "intelliSenseMode": "windows-gcc-arm",
             "browse": {
                 "limitSymbolsToIncludedHeaders": true
             }

@@ -14,8 +14,8 @@ void tim_delay_init(void)
     
     TIM_TimeBaseInitTypeDef TIM_TimeBaseStructure;
     TIM_TimeBaseStructInit(&TIM_TimeBaseStructure);
-    TIM_TimeBaseStructure.TIM_Prescaler = apb1_tim_freq_mhz - 1;     // 84·ÖÆµ
-    TIM_TimeBaseStructure.TIM_Period = 999; // 1ms
+    TIM_TimeBaseStructure.TIM_Prescaler = apb1_tim_freq_mhz - 1;
+    TIM_TimeBaseStructure.TIM_Period = 999;
     TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;
     TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up;
     TIM_TimeBaseInit(TIM6, &TIM_TimeBaseStructure);

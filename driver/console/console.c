@@ -6,13 +6,14 @@
 #include "console.h"
 
 static SemaphoreHandle_t write_async_semaphore;
+static SemaphoreHandle_t write_busy_locker;
 static console_received_func_t received_func;
 
 static void console_io_init(void)
 {
     GPIO_PinAFConfig(GPIOA, GPIO_PinSource9, GPIO_AF_USART1);
     GPIO_PinAFConfig(GPIOA, GPIO_PinSource10, GPIO_AF_USART1);
-    
+
     GPIO_InitTypeDef GPIO_InitStructure;
     GPIO_StructInit(&GPIO_InitStructure);
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;
@@ -32,7 +33,7 @@ static void console_usart_init(void)
     USART_InitStructure.USART_Parity = USART_Parity_No;
     USART_InitStructure.USART_StopBits = USART_StopBits_1;
     USART_InitStructure.USART_WordLength = USART_WordLength_8b;
-    
+
     USART_Init(USART1, &USART_InitStructure);
     USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
     USART_DMACmd(USART1, USART_DMAReq_Tx, ENABLE);
@@ -69,7 +70,7 @@ static void console_int_init(void)
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
     NVIC_Init(&NVIC_InitStructure);
     NVIC_SetPriority(USART1_IRQn, 5);
-    
+
     NVIC_InitStructure.NVIC_IRQChannel = DMA2_Stream7_IRQn;
     NVIC_Init(&NVIC_InitStructure);
     NVIC_SetPriority(DMA2_Stream7_IRQn, 5);
@@ -79,16 +80,21 @@ void console_init(void)
 {
     write_async_semaphore = xSemaphoreCreateBinary();
     configASSERT(write_async_semaphore);
-    
+
+    write_busy_locker = xSemaphoreCreateMutex();
+    configASSERT(write_busy_locker);
+
     console_usart_init();
     console_dma_init();
     console_int_init();
     console_io_init();
 }
 
-void console_write(const char str[])
+void console_write(const char str[], uint32_t size)
 {
-    uint32_t len = strlen(str);
+    xSemaphoreTake(write_busy_locker, portMAX_DELAY);
+
+    uint32_t len = size;
     do
     {
         uint32_t chunk_size = len < 65535 ? len : 65535;
@@ -98,13 +104,15 @@ void console_write(const char str[])
 
         DMA_Cmd(DMA2_Stream7, ENABLE);
         xSemaphoreTake(write_async_semaphore, portMAX_DELAY);
-        
+
         str += chunk_size;
         len -= chunk_size;
     } while (len > 0);
-    
+
     while (USART_GetFlagStatus(USART1, USART_FLAG_TC) == RESET);
     USART_ClearFlag(USART1, USART_FLAG_TC);
+
+    xSemaphoreGive(write_busy_locker);
 }
 
 void console_received_register(console_received_func_t func)
@@ -121,7 +129,7 @@ void USART1_IRQHandler(void)
             uint8_t data = USART_ReceiveData(USART1);
             received_func(data);
         }
-        
+
         USART_ClearITPendingBit(USART1, USART_IT_RXNE);
     }
 }
@@ -133,7 +141,7 @@ void DMA2_Stream7_IRQHandler(void)
         BaseType_t pxHigherPriorityTaskWoken;
         xSemaphoreGiveFromISR(write_async_semaphore, &pxHigherPriorityTaskWoken);
         portYIELD_FROM_ISR(pxHigherPriorityTaskWoken);
-        
+
         DMA_ClearITPendingBit(DMA2_Stream7, DMA_IT_TCIF7);
     }
 }

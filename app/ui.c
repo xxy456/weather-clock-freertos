@@ -1,5 +1,4 @@
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 #include "FreeRTOS.h"
 #include "task.h"
@@ -8,6 +7,10 @@
 #include "ui.h"
 #include "font.h"
 #include "image.h"
+
+#define LOG_TAG "ui"
+#define LOG_LVL ELOG_LVL_INFO
+#include "elog.h"
 
 typedef enum
 {
@@ -78,7 +81,7 @@ static void ui_func(void *param)
                               msg.draw_image.image);
             break;
         default:
-            printf("Unknown UI action: %d\n", msg.action);
+            log_w("Unknown UI action: %d", msg.action);
             break;
         }
     }
@@ -109,7 +112,7 @@ void ui_write_string(uint16_t x, uint16_t y, const char *str, uint16_t color, ui
     char *pstr = pvPortMalloc(strlen(str) + 1);
     if (pstr == NULL)
     {
-        printf("ui write string malloc failed: %s", str);
+        log_e("ui write string malloc failed: %s", str);
         return;
     }
     strcpy(pstr, str);

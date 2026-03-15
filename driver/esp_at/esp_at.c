@@ -9,7 +9,11 @@
 #include "stm32f4xx.h"
 #include "esp_at.h"
 
-#define ESP_AT_DEBUG    1
+#define LOG_TAG "esp-at"
+#define LOG_LVL ELOG_LVL_INFO
+#include "elog.h"
+
+#define ESP_AT_DEBUG    0
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
@@ -28,7 +32,7 @@ typedef struct
     const char *string;
 } at_ack_match_t;
 
-static const at_ack_match_t at_ack_matches[] = 
+static const at_ack_match_t at_ack_matches[] =
 {
     {AT_ACK_OK, "OK\r\n"},
     {AT_ACK_ERROR, "ERROR\r\n"},
@@ -41,6 +45,7 @@ static char rxbuf[1024];
 static uint32_t rxlen;
 static at_ack_t rxack;
 static SemaphoreHandle_t at_ack_sempahore;
+static SemaphoreHandle_t at_busy_lock;
 
 static bool esp_at_write_command(const char *command, uint32_t timeout);
 static bool esp_at_wait_boot(uint32_t timeout);
@@ -50,7 +55,7 @@ static void esp_at_io_init(void)
 {
     GPIO_PinAFConfig(GPIOA, GPIO_PinSource2, GPIO_AF_USART2);
     GPIO_PinAFConfig(GPIOA, GPIO_PinSource3, GPIO_AF_USART2);
-    
+
     GPIO_InitTypeDef GPIO_InitStructure;
     GPIO_StructInit(&GPIO_InitStructure);
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;
@@ -70,7 +75,7 @@ static void esp_at_usart_init(void)
     USART_InitStructure.USART_Parity = USART_Parity_No;
     USART_InitStructure.USART_StopBits = USART_StopBits_1;
     USART_InitStructure.USART_WordLength = USART_WordLength_8b;
-    
+
     USART_Init(USART2, &USART_InitStructure);
     USART_DMACmd(USART2, USART_DMAReq_Tx, ENABLE);
     USART_ITConfig(USART2, USART_IT_RXNE, ENABLE);
@@ -120,23 +125,26 @@ bool esp_at_init(void)
 {
     at_ack_sempahore = xSemaphoreCreateBinary();
     configASSERT(at_ack_sempahore);
-    
+
+    at_busy_lock = xSemaphoreCreateMutex();
+    configASSERT(at_busy_lock);
+
     esp_at_lowlevel_init();
-    
+
     if (!esp_at_wait_boot(3000))
         return false;
     if (!esp_at_write_command("AT+RESTORE\r\n", 2000))
         return false;
     if (!esp_at_wait_ready(5000))
         return false;
-    
+
     return true;
 }
 
 static void esp_at_usart_write(const char *data)
 {
     uint32_t len = strlen(data);
-    
+
     DMA1_Stream6->M0AR = (uint32_t)data;
     DMA1_Stream6->NDTR = len;
 
@@ -151,7 +159,7 @@ static at_ack_t match_internal_ack(const char *str)
         if (strcmp(str, at_ack_matches[i].string) == 0)
             return at_ack_matches[i].ack;
     }
-    
+
     return AT_ACK_NONE;
 }
 
@@ -159,7 +167,7 @@ static at_ack_t esp_at_usart_wait_receive(uint32_t timeout)
 {
     rxlen = 0;
     rxline = rxbuf;
-    
+
     bool acked = xSemaphoreTake(at_ack_sempahore, pdMS_TO_TICKS(timeout)) == pdPASS;
     return acked ? rxack : AT_ACK_NONE;
 }
@@ -171,16 +179,16 @@ static bool esp_at_wait_ready(uint32_t timeout)
 
 static bool esp_at_write_command(const char *command, uint32_t timeout)
 {
-#if ESP_AT_DEBUG
-    printf("[DEBUG] Send: %s\n", command);
-#endif
+    xSemaphoreTake(at_busy_lock, portMAX_DELAY);
+
+    log_d("send: %s", command);
 
     esp_at_usart_write(command);
     at_ack_t ack = esp_at_usart_wait_receive(timeout);
 
-#if ESP_AT_DEBUG
-    printf("[DEBUG] Response:\n%s\n", rxbuf);
-#endif
+    log_d("response: %s", rxbuf);
+
+    xSemaphoreGive(at_busy_lock);
 
     return ack == AT_ACK_OK;
 }
@@ -197,7 +205,7 @@ static bool esp_at_wait_boot(uint32_t timeout)
         if (esp_at_write_command("AT\r\n", 100))
             return true;
     }
-    
+
     return false;
 }
 
@@ -210,12 +218,12 @@ bool esp_at_connect_wifi(const char *ssid, const char *pwd, const char *mac)
 {
     if (ssid == NULL || pwd == NULL)
         return false;
-    
+
     char *cmd = rxbuf;
     int len = snprintf(cmd, sizeof(rxbuf), "AT+CWJAP=\"%s\",\"%s\"\r\n", ssid, pwd);
     if (mac)
         snprintf(cmd + len, sizeof(rxbuf) - len, ",\"%s\"", mac);
-    
+
     return esp_at_write_command(cmd, 5000);
 }
 
@@ -228,13 +236,13 @@ static bool parse_cwstate_response(const char *response, esp_wifi_info_t *info)
 	response = strstr(response, "+CWSTATE:");
 	if (response == NULL)
 		return false;
-	
+
 	int wifi_state;
 	if (sscanf(response, "+CWSTATE:%d,\"%63[^\"]", &wifi_state, info->ssid) != 2)
 		return false;
-	
+
 	info->connected = (wifi_state == 2);
-	
+
 	return true;
 }
 
@@ -247,10 +255,10 @@ static bool parse_cwjap_response(const char *response, esp_wifi_info_t *info)
 	response = strstr(response, "+CWJAP:");
 	if (response == NULL)
 		return false;
-	
+
 	if (sscanf(response, "+CWJAP:\"%63[^\"]\",\"%17[^\"]\",%d,%d", info->ssid, info->bssid, &info->channel, &info->rssi) != 4)
 		return false;
-	
+
 	return true;
 }
 
@@ -258,19 +266,19 @@ bool esp_at_get_wifi_info(esp_wifi_info_t *info)
 {
     if (!esp_at_write_command("AT+CWSTATE?\r\n", 2000))
         return false;
-    
+
     if (!parse_cwstate_response(esp_at_get_response(), info))
         return false;
-    
+
     if (info->connected == true)
     {
         if (!esp_at_write_command("AT+CWJAP?\r\n", 2000))
             return false;
-        
+
         if (!parse_cwjap_response(esp_at_get_response(), info))
             return false;
     }
-    
+
     return true;
 }
 
@@ -288,13 +296,13 @@ bool esp_at_sntp_init(void)
 {
     if (!esp_at_write_command("AT+CIPSNTPCFG=1,8\r\n", 2000))
         return false;
-    
+
     return true;
 }
 
 static uint8_t month_str_to_num(const char *month_str)
 {
-	const char *months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", 
+	const char *months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
 		"Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 	for (uint8_t i = 0; i < 12; i++)
 	{
@@ -327,14 +335,14 @@ static bool parse_cipsntptime_response(const char *response, esp_date_time_t *da
 	char weekday_str[8];
 	char month_str[4];
 	response = strstr(response, "+CIPSNTPTIME:");
-	if (sscanf(response, "+CIPSNTPTIME:%3s %3s %hhu %hhu:%hhu:%hhu %hu", 
-			   weekday_str, month_str, 
+	if (sscanf(response, "+CIPSNTPTIME:%3s %3s %hhu %hhu:%hhu:%hhu %hu",
+			   weekday_str, month_str,
 			   &date->day, &date->hour, &date->minute, &date->second, &date->year) != 7)
 		return false;
-	
+
 	date->weekday = weekday_str_to_num(weekday_str);
 	date->month = month_str_to_num(month_str);
-	
+
 	return true;
 }
 
@@ -342,10 +350,10 @@ bool esp_at_sntp_get_time(esp_date_time_t *date)
 {
     if (!esp_at_write_command("AT+CIPSNTPTIME?\r\n", 2000))
         return false;
-    
+
     if (!parse_cipsntptime_response(esp_at_get_response(), date))
         return false;
-    
+
     return true;
 }
 
@@ -362,7 +370,7 @@ const char *esp_at_http_get(const char *url)
 }
 
 void USART2_IRQHandler(void)
-{    
+{
     if (USART_GetITStatus(USART2, USART_IT_RXNE) == SET)
     {
         if (rxlen < sizeof(rxbuf) - 1)
