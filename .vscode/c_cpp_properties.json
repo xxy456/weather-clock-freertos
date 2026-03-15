@@ -1,0 +1,31 @@
+{
+    "configurations": [
+        {
+            "name": "xxy_emcode",
+            "includePath": [
+                "app/**",
+                "driver/**",
+                "third_lib/freertos/**",
+                "firmware/driver/inc",
+                "firmware/cmsis/core",
+                "firmware/cmsis/device"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE",
+                "STM32F40_41xxx",
+                "USE_STDPERIPH_DRIVER"
+            ],
+            "windowsSdkVersion": "10.0.17763.0",
+            "compilerPath": "D:/gcc-arm/bin/arm-none-eabi-gcc.exe",  // 添加自己的gcc路径
+            "cStandard": "c99",
+            "cppStandard": "c++11",
+            "intelliSenseMode": "windows-gcc-arm",
+            "browse": {
+                "limitSymbolsToIncludedHeaders": true
+            }
+        }
+    ],
+    "version": 4
+}
