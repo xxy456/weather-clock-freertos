@@ -12,6 +12,7 @@ static SemaphoreHandle_t elog_semphr;
 
 static void async_output(void *arg);
 
+// 创建信号量和async_output任务，然后返回初始化log状态ELOG_NO_ERR
 ElogErrCode elog_port_init(void)
 {
     BaseType_t result;
@@ -117,7 +118,7 @@ const char *elog_port_get_t_info(void)
 {
     if (xTaskGetCurrentTaskHandle() != NULL)
     {
-        return pcTaskGetName(NULL);
+        return pcTaskGetName(NULL);  //获取“当前任务”的名字
     }
     else
     {

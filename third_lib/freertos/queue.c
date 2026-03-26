@@ -97,8 +97,8 @@ typedef struct SemaphoreData
  */
 typedef struct QueueDefinition /* The old naming convention is used to prevent breaking kernel aware debuggers. */
 {
-    int8_t * pcHead;           /*< Points to the beginning of the queue storage area. */
-    int8_t * pcWriteTo;        /*< Points to the free next place in the storage area. */
+    int8_t * pcHead;           /*< 起始地址 指向队列缓冲区的起始地址Points to the beginning of the queue storage area. */
+    int8_t * pcWriteTo;        /*< 写指针 指向下一个可写入的位置Points to the free next place in the storage area. */
 
     union
     {

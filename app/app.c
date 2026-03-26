@@ -56,7 +56,7 @@ static void time_sync(void)
         restart_sync_delay = SECONDS(1);
         goto err;
     }
-    
+
     if (esp_date.year < 2000)
     {
         log_e("[SNTP] invalid date formate");
@@ -67,7 +67,7 @@ static void time_sync(void)
     log_i("[SNTP] sync time: %04u-%02u-%02u %02u:%02u:%02u (%d)",
         esp_date.year, esp_date.month, esp_date.day,
         esp_date.hour, esp_date.minute, esp_date.second, esp_date.weekday);
-    
+
     rtc_date.year = esp_date.year;
     rtc_date.month = esp_date.month;
     rtc_date.day = esp_date.day;
@@ -76,7 +76,7 @@ static void time_sync(void)
     rtc_date.second = esp_date.second;
     rtc_date.weekday = esp_date.weekday;
     rtc_set_time(&rtc_date);
-    
+
 err:
     xTimerChangePeriod(time_sync_timer, pdMS_TO_TICKS(restart_sync_delay), 0);
 }
@@ -91,17 +91,17 @@ static void wifi_update(void)
         log_e("[AT] wifi info get failed");
         return;
     }
-    
+
     if (memcmp(&info, &last_info, sizeof(esp_wifi_info_t)) == 0)
     {
         return;
     }
-    
+
     if (last_info.connected == info.connected)
     {
         return;
     }
-    
+
     if (info.connected)
     {
         log_i("[WIFI] connected to %s", info.ssid);
@@ -114,27 +114,27 @@ static void wifi_update(void)
         log_w("[WIFI] disconnected from %s", last_info.ssid);
         main_page_redraw_wifi_ssid("wifi lost");
     }
-    
+
     memcpy(&last_info, &info, sizeof(esp_wifi_info_t));
 }
 
 static void time_update(void)
 {
     static rtc_date_time_t last_date = { 0 };
-    
+
     rtc_date_time_t date;
     rtc_get_time(&date);
-    
+
     if (date.year < 2020)
     {
         return;
     }
-    
+
     if (memcmp(&date, &last_date, sizeof(rtc_date_time_t)) == 0)
     {
         return;
     }
-    
+
     memcpy(&last_date, &date, sizeof(rtc_date_time_t));
     main_page_redraw_time(&date);
     main_page_redraw_date(&date);
@@ -143,32 +143,32 @@ static void time_update(void)
 static void inner_update(void)
 {
     static float last_temperature, last_humidity;
-    
+
     if (!aht20_start_measurement())
     {
         log_e("[AHT20] start measurement failed");
         return;
     }
-    
+
     if (!aht20_wait_for_measurement())
     {
         log_e("[AHT20] wait for measurement failed");
         return;
     }
-    
+
     float temperature = 0.0f, humidity = 0.0f;
-    
+
     if (!aht20_read_measurement(&temperature, &humidity))
     {
         log_e("[AHT20] read measurement failed");
         return;
     }
-    
+
     if (temperature == last_temperature && humidity == last_humidity)
     {
         return;
     }
-    
+
     last_temperature = temperature;
     last_humidity = humidity;
 
@@ -180,30 +180,30 @@ static void inner_update(void)
 static void outdoor_update(void)
 {
     static weather_info_t last_weather = { 0 };
-    
+
     weather_info_t weather = { 0 };
-    const char *weather_url = "https://api.seniverse.com/v3/weather/now.json?key=SfRic8Wmp-Qh3OeFk&location=WTEMH46Z5N09&language=en&unit=c";
+    const char *weather_url = "https://api.seniverse.com/v3/weather/now.json?key=Straf9MbeHJFSdRM-&location=dalian&language=en&unit=c";
     const char *weather_http_response = esp_at_http_get(weather_url);
     if (weather_http_response == NULL)
     {
         log_e("[WEATHER] http error");
         return;
     }
-    
+
     if (!parse_seniverse_response(weather_http_response, &weather))
     {
         log_e("[WEATHER] parse failed");
         return;
     }
-    
+
     if (memcmp(&last_weather, &weather, sizeof(weather_info_t)) == 0)
     {
         return;
     }
-    
+
     memcpy(&last_weather, &weather, sizeof(weather_info_t));
     log_i("[WEATHER] %s, %s, %.1f", weather.city, weather.weather, weather.temperature);
-    
+
     main_page_redraw_outdoor_temperature(weather.temperature);
     main_page_redraw_outdoor_weather_icon(weather.weather_code);
 }
@@ -240,7 +240,7 @@ void app_init(void)
     workqueue_run(app_work, wifi_update);
     workqueue_run(app_work, inner_update);
     workqueue_run(app_work, outdoor_update);
-    
+
     xTimerStart(time_update_timer, 0);
     xTimerStart(time_sync_timer, 0);
     xTimerStart(wifi_update_timer, 0);

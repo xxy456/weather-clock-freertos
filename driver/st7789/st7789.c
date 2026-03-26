@@ -35,17 +35,17 @@ static void st7789_io_init(void)
 {
     GPIO_InitTypeDef GPIO_InitStruct;
     GPIO_StructInit(&GPIO_InitStruct);
-    
+
     GPIO_SetBits(GPIOE, GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4 | GPIO_Pin_5);
     GPIO_ResetBits(BL_PORT, BL_PIN);
-    
+
     GPIO_InitStruct.GPIO_Mode = GPIO_Mode_OUT;
     GPIO_InitStruct.GPIO_OType = GPIO_OType_PP;
     GPIO_InitStruct.GPIO_Speed = GPIO_High_Speed;
     GPIO_InitStruct.GPIO_PuPd = GPIO_PuPd_NOPULL;
     GPIO_InitStruct.GPIO_Pin = GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4 | GPIO_Pin_5;
     GPIO_Init(GPIOE, &GPIO_InitStruct);
-    
+
     GPIO_PinAFConfig(GPIOB, GPIO_PinSource13, GPIO_AF_SPI2);
     GPIO_PinAFConfig(GPIOC, GPIO_PinSource2, GPIO_AF_SPI2);
     GPIO_PinAFConfig(GPIOC, GPIO_PinSource3, GPIO_AF_SPI2);
@@ -112,26 +112,26 @@ void st7789_init(void)
 {
     write_gram_semaphore = xSemaphoreCreateBinary();
     configASSERT(write_gram_semaphore);
-    
+
     st7789_spi_init();
     st7789_dma_init();
     st7789_int_init();
     st7789_io_init();
-    
+
     st7789_init_display();
 }
 
 static void st7789_write_register(uint8_t reg, uint8_t data[], uint16_t length)
 {
     SPI_DataSizeConfig(SPI2, SPI_DataSize_8b);
-    
+
     GPIO_ResetBits(CS_PORT, CS_PIN);
-    
+
     GPIO_ResetBits(DC_PORT, DC_PIN);
     SPI_SendData(SPI2, reg);
     while (SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE) == RESET);
     while (SPI_GetFlagStatus(SPI2, SPI_FLAG_BSY) != RESET);
-    
+
     GPIO_SetBits(DC_PORT, DC_PIN);
     for (uint16_t i = 0; i < length; i++)
     {
@@ -139,19 +139,19 @@ static void st7789_write_register(uint8_t reg, uint8_t data[], uint16_t length)
         while (!SPI_GetFlagStatus(SPI2, SPI_FLAG_TXE));
     }
     while (SPI_GetFlagStatus(SPI2, SPI_FLAG_BSY) != RESET);
-    
+
     GPIO_SetBits(CS_PORT, CS_PIN);
 }
 
 static void st7789_write_gram(uint8_t data[], uint32_t length, bool singlecolor)
 {
     SPI_DataSizeConfig(SPI2, SPI_DataSize_16b);
-    
+
     GPIO_ResetBits(CS_PORT, CS_PIN);
     GPIO_SetBits(DC_PORT, DC_PIN);
-    
+
     length >>= 1;
-    
+
     do
     {
         uint32_t chunk_size = length < 65535 ? length : 65535;
@@ -163,12 +163,12 @@ static void st7789_write_gram(uint8_t data[], uint32_t length, bool singlecolor)
 
         DMA_Cmd(DMA1_Stream4, ENABLE);
         xSemaphoreTake(write_gram_semaphore, portMAX_DELAY);
-        
+
         if (!singlecolor)
             data += chunk_size * 2;
         length -= chunk_size;
     } while (length > 0);
-    
+
     while (SPI_GetFlagStatus(SPI2, SPI_FLAG_BSY) != RESET);
 
     GPIO_SetBits(CS_PORT, CS_PIN);
@@ -190,10 +190,10 @@ static void st7789_set_backlight(bool on)
 static void st7789_init_display(void)
 {
     st7789_reset();
-    
+
     st7789_write_register(0x11, NULL, 0);
     vTaskDelay(pdMS_TO_TICKS(5));
-    
+
     st7789_write_register(0x36, (uint8_t[]){0x00}, 1);
     st7789_write_register(0x3A, (uint8_t[]){0x55}, 1);
     st7789_write_register(0xB7, (uint8_t[]){0x46}, 1);
@@ -208,7 +208,7 @@ static void st7789_init_display(void)
     st7789_write_register(0xE0, (uint8_t[]){0xF0,0x0B,0x0F,0x0F,0x0D,0x26,0x31,0x43,0x47,0x38,0x14,0x14,0x2C,0x32}, 14);
     st7789_write_register(0x21, NULL, 0);
     st7789_write_register(0x29, NULL, 0);
-    
+
     st7789_fill_color(0, 0, ST7789_WIDTH - 1, ST7789_HEIGHT - 1, 0x0000);
     st7789_set_backlight(true);
 }
@@ -236,9 +236,9 @@ void st7789_fill_color(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint1
 {
     if (!in_screen_range(x1, y1, x2, y2))
         return;
-    
+
     st7789_set_range_and_prepare_gram(x1, y1, x2, y2);
-    
+
     uint32_t pixels = (x2 - x1 + 1) * (y2 - y1 + 1);
     st7789_write_gram((uint8_t *)&color, pixels * 2, true);
 }
@@ -246,7 +246,7 @@ void st7789_fill_color(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint1
 static void st7789_draw_font(uint16_t x, uint16_t y, uint16_t width, uint16_t height, const uint8_t *model, uint16_t color, uint16_t bg_color)
 {
     uint16_t bytes_per_row = (width + 7) / 8;
-    
+
     static uint8_t buff[72 * 72 * 2];
     uint8_t *pbuf = buff;
 	for (uint16_t row = 0; row < height; row++)
@@ -260,7 +260,7 @@ static void st7789_draw_font(uint16_t x, uint16_t y, uint16_t width, uint16_t he
             *pbuf++ = (pixel_color >> 8) & 0xff;
 		}
 	}
-    
+
     st7789_set_range_and_prepare_gram(x, y, x + width - 1, y + height - 1);
     st7789_write_gram(buff, pbuf - buff, false);
 }
@@ -269,7 +269,7 @@ static const uint8_t *ascii_get_model(const char ch, const font_t *font)
 {
     uint16_t bytes_per_row = (font->size / 2 + 7) / 8;
     uint16_t bytes_per_char = font->size * bytes_per_row;
-    
+
     if (font->ascii_map)
     {
         const char *map = font->ascii_map;
@@ -285,7 +285,7 @@ static const uint8_t *ascii_get_model(const char ch, const font_t *font)
     {
         return font->ascii_model + (ch - ' ') * bytes_per_char;
     }
-    
+
     return NULL;
 }
 
@@ -293,14 +293,14 @@ static void st7789_write_ascii(uint16_t x, uint16_t y, char ch, uint16_t color, 
 {
     if (font == NULL)
         return;
-    
+
     uint16_t fheight = font->size, fwidth = font->size / 2;
     if (!in_screen_range(x, y, x + fwidth - 1, y + fheight - 1))
         return;
-    
+
     if (ch < 0x20 || ch > 0x7E)
         return;
-    
+
 	const uint8_t *model = ascii_get_model(ch, font);
     if (model)
         st7789_draw_font(x, y, fwidth, fheight, model, color, bg_color);
@@ -314,7 +314,7 @@ static void st7789_write_chinese(uint16_t x, uint16_t y, const char *ch, uint16_
     uint16_t fheight = font->size, fwidth = font->size;
     if (!in_screen_range(x, y, x + fwidth - 1, y + fheight - 1))
         return;
-    
+
     const font_chinese_t *c = font->chinese;
     for (; c->name != NULL; c++)
     {
@@ -323,7 +323,7 @@ static void st7789_write_chinese(uint16_t x, uint16_t y, const char *ch, uint16_
     }
     if (c->name == NULL)
         return;
-    
+
     st7789_draw_font(x, y, fwidth, fheight, c->model, color, bg_color);
 }
 
@@ -331,15 +331,6 @@ static bool is_gb2312(char ch)
 {
     return ((unsigned char)ch >= 0xA1 && (unsigned char)ch <= 0xF7);
 }
-
-//static int utf8_char_length(const char *str)
-//{
-//    if ((*str & 0x80) == 0) return 1; // 1 byte
-//    if ((*str & 0xE0) == 0xC0) return 2; // 2 bytes
-//    if ((*str & 0xF0) == 0xE0) return 3; // 3 bytes
-//    if ((*str & 0xF8) == 0xF0) return 4; // 4 bytes
-//    return -1; // Invalid UTF-8
-//}
 
 void st7789_write_string(uint16_t x, uint16_t y, const char *str, uint16_t color, uint16_t bg_color, const font_t *font)
 {
@@ -371,10 +362,10 @@ void st7789_write_string(uint16_t x, uint16_t y, const char *str, uint16_t color
 
 void st7789_draw_image(uint16_t x, uint16_t y, const image_t *image)
 {
-    if (x >= ST7789_WIDTH || y >= ST7789_HEIGHT || 
+    if (x >= ST7789_WIDTH || y >= ST7789_HEIGHT ||
         x + image->width - 1 >= ST7789_WIDTH || y + image->height + 1 >= ST7789_HEIGHT)
         return;
-    
+
     st7789_set_range_and_prepare_gram(x, y, x + image->width - 1, y + image->height - 1);
     st7789_write_gram((uint8_t *)image->data, image->width * image->height * 2, false);
 }
@@ -386,7 +377,7 @@ void DMA1_Stream4_IRQHandler(void)
         BaseType_t pxHigherPriorityTaskWoken;
         xSemaphoreGiveFromISR(write_gram_semaphore, &pxHigherPriorityTaskWoken);
         portYIELD_FROM_ISR(pxHigherPriorityTaskWoken);
-        
+
         DMA_ClearITPendingBit(DMA1_Stream4, DMA_IT_TCIF4);
     }
 }

@@ -34,7 +34,7 @@ void board_init(void)
     tim_delay_init();
     console_init();
     printf("[SYS] Build Date: %s %s\n", __DATE__, __TIME__);
-    
+
     rtc_init();
     aht20_init();
 }

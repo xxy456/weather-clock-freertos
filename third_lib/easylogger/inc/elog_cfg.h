@@ -29,13 +29,13 @@
 #ifndef _ELOG_CFG_H_
 #define _ELOG_CFG_H_
 /*---------------------------------------------------------------------------*/
-/* enable log output. */
+/* enable log output. 开启日志系统*/
 #define ELOG_OUTPUT_ENABLE
-/* setting static output log level. range: from ELOG_LVL_ASSERT to ELOG_LVL_VERBOSE */
+/* setting static output log level. range: from ELOG_LVL_ASSERT to ELOG_LVL_VERBOSE 日志等级*/
 #define ELOG_OUTPUT_LVL                          ELOG_LVL_VERBOSE
 /* enable assert check */
 // #define ELOG_ASSERT_ENABLE
-/* buffer size for every line's log */
+/* buffer size for every line's log 每条日志最大长度*/
 #define ELOG_LINE_BUF_SIZE                       128
 /* output line number max length */
 #define ELOG_LINE_NUM_MAX_LEN                    5
@@ -45,7 +45,7 @@
 #define ELOG_FILTER_KW_MAX_LEN                   16
 /* output filter's tag level max num */
 #define ELOG_FILTER_TAG_LVL_MAX_NUM              5
-/* output newline sign */
+/* output newline sign 换行符*/
 #define ELOG_NEWLINE_SIGN                        "\r\n"
 /*---------------------------------------------------------------------------*/
 /* enable log color */
@@ -64,11 +64,11 @@
 #define ELOG_FMT_USING_DIR
 #define ELOG_FMT_USING_LINE
 /*---------------------------------------------------------------------------*/
-/* enable asynchronous output mode */
+/* enable asynchronous output mode 开启异步日志模式*/
 #define ELOG_ASYNC_OUTPUT_ENABLE
-/* the highest output level for async mode, other level will sync output */
+/* the highest output level for async mode, other level will sync output 只有 ERROR 级别走异步*/
 #define ELOG_ASYNC_OUTPUT_LVL                    ELOG_LVL_ERROR
-/* buffer size for asynchronous output mode */
+/* buffer size for asynchronous output mode 异步缓冲区大小*/
 #define ELOG_ASYNC_OUTPUT_BUF_SIZE               (ELOG_LINE_BUF_SIZE * 10)
 /* each asynchronous output's log which must end with newline sign */
 // #define ELOG_ASYNC_LINE_OUTPUT

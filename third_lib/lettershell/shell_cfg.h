@@ -4,9 +4,9 @@
  * @brief shell config
  * @version 3.0.0
  * @date 2019-12-31
- * 
+ *
  * @copyright (c) 2019 Letter
- * 
+ *
  */
 
 #ifndef __SHELL_CFG_H__
@@ -31,7 +31,7 @@
  *        使能此宏后，可以使用`SHELL_EXPORT_CMD()`等导出命令
  *        定义shell命令，关闭此宏的情况下，需要使用命令表的方式
  */
-#define     SHELL_USING_CMD_EXPORT      1
+#define     SHELL_USING_CMD_EXPORT      0
 #endif /** SHELL_USING_CMD_EXPORT */
 
 #ifndef SHELL_USING_COMPANION
@@ -225,7 +225,7 @@
 /**
  * @brief shell默认用户
  */
-#define     SHELL_DEFAULT_USER          "letter"
+#define     SHELL_DEFAULT_USER          "xxy"
 #endif /** SHELL_DEFAULT_USER */
 
 #ifndef SHELL_DEFAULT_USER_PASSWORD
