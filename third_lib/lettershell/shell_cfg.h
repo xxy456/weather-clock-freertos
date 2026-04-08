@@ -4,9 +4,9 @@
  * @brief shell config
  * @version 3.0.0
  * @date 2019-12-31
- *
+ * 
  * @copyright (c) 2019 Letter
- *
+ * 
  */
 
 #ifndef __SHELL_CFG_H__
@@ -225,7 +225,7 @@
 /**
  * @brief shellƒ¨»œ”√ªß
  */
-#define     SHELL_DEFAULT_USER          "xxy"
+#define     SHELL_DEFAULT_USER          "letter"
 #endif /** SHELL_DEFAULT_USER */
 
 #ifndef SHELL_DEFAULT_USER_PASSWORD

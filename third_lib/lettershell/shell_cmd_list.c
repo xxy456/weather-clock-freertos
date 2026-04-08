@@ -10,6 +10,7 @@
  */
 
 #include "shell.h"
+#include "myshellcmd.h"
 
 #if SHELL_USING_CMD_EXPORT != 1
 
@@ -90,6 +91,11 @@ const ShellCommand shellCommandList[] =
     SHELL_CMD_ITEM(SHELL_CMD_PERMISSION(0)|SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN)|SHELL_CMD_DISABLE_RETURN,
                    exec, shellExecute, execute function undefined),
 #endif
+    SHELL_CMD_ITEM(SHELL_CMD_PERMISSION(0)|SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN)|SHELL_CMD_DISABLE_RETURN, 
+                   show_mem, shell_show_mem, show mem),
+
+    SHELL_CMD_ITEM(SHELL_CMD_PERMISSION(0)|SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN)|SHELL_CMD_DISABLE_RETURN, 
+                   show_cpu, shell_show_cpu, show cpu),
 };
 
 

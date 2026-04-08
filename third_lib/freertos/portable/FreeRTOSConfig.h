@@ -35,7 +35,7 @@ extern uint32_t SystemCoreClock;
 /* Memory allocation related definitions. */
 #define configSUPPORT_STATIC_ALLOCATION                             0
 #define configSUPPORT_DYNAMIC_ALLOCATION                            1
-#define configTOTAL_HEAP_SIZE                                       (92 * 1024)
+#define configTOTAL_HEAP_SIZE                                       (48 * 1024)
 #define configAPPLICATION_ALLOCATED_HEAP                            0
 
 /* Hook function related definitions. */
@@ -47,9 +47,19 @@ extern uint32_t SystemCoreClock;
 #define configUSE_SB_COMPLETED_CALLBACK                     0
 
 /* Run time and task stats gathering related definitions. */
-#define configGENERATE_RUN_TIME_STATS                       0
-#define configUSE_TRACE_FACILITY                            0
-#define configUSE_STATS_FORMATTING_FUNCTIONS                0
+#define configGENERATE_RUN_TIME_STATS                       1  // 开启运行时间统计功能
+#define configUSE_TRACE_FACILITY                            1  // 允许记录任务运行信息
+#define configUSE_STATS_FORMATTING_FUNCTIONS                1
+
+#define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS()                         \
+    do                                                                    \
+    {                                                                     \
+        CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;                  \
+        DWT->CYCCNT = 0;                                                  \
+        DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;                              \
+    } while (0)
+
+#define portGET_RUN_TIME_COUNTER_VALUE()                  ((uint32_t)DWT->CYCCNT)
 
 /* Co-routine related definitions. */
 #define configUSE_CO_ROUTINES                               0

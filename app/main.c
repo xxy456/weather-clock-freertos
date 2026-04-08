@@ -1,24 +1,26 @@
+#define LOG_TAG "main"
+#define LOG_LVL ELOG_LVL_DEBUG
+
+#include "board.h"
+#include "componete.h"
+#include "page.h"
+#include "wifi.h"
+#include "mloop.h"
+#include "ui.h"
+#include "app.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "workqueue.h"
-#include "component.h"
-#include "app.h"
-#include "ui.h"
-#include "wifi.h"
-#include "page.h"
-
-extern void board_lowlevel_init(void);
-extern void board_init(void);
 
 static void main_init(void *param)
 {
     board_init();
     component_init();
-
     ui_init();
+
     welcome_page_display();
 
-    wifi_init();
+    wifi_init(&usartx_2);
     wifi_page_display();
     wifi_wait_connect();
 
@@ -26,6 +28,7 @@ static void main_init(void *param)
     app_init();
 
     vTaskDelete(NULL);
+
 }
 
 int main(void)
@@ -39,6 +42,6 @@ int main(void)
 
     while (1)
     {
-        ; // code should not run here
+
     }
 }

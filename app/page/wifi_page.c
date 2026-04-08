@@ -1,8 +1,9 @@
 #include <stdint.h>
 #include <string.h>
-#include "wifi.h"
+#include "font.h"
+#include "image.h"
 #include "ui.h"
-#include "app.h"
+#include "wifi.h"
 
 void wifi_page_display(void)
 {

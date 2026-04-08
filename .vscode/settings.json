@@ -1,7 +1,6 @@
 {
-    "files.autoGuessEncoding": false,
-    "files.encoding": "gb2312",
     "files.associations": {
         "*.h": "c"
-    }
+    },
+    "files.encoding": "gb2312"
 }

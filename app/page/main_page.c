@@ -1,11 +1,12 @@
 #include <stdint.h>
 #include <string.h>
-#include <stdio.h>
+#include "stdio.h"
 #include "rtc.h"
-#include "wifi.h"
-#include "ui.h"
-#include "app.h"
+#include "font.h"
+#include "image.h"
 #include "page.h"
+#include "ui.h"
+#include "wifi.h"
 
 static const uint16_t color_bg_time = mkcolor(248, 248, 248);
 static const uint16_t color_bg_inner = mkcolor(136, 217, 234);
@@ -46,6 +47,7 @@ void main_page_display(void)
 void main_page_redraw_wifi_ssid(const char *ssid)
 {
     char str[21];
+    // 会在左边补空格，凑够 20 个字符。 也就是右对齐
     snprintf(str, sizeof(str), "%20s", ssid);
     ui_write_string(50, 23, str, mkcolor(143, 143, 143), color_bg_time, &font16_maple);
 }
@@ -76,7 +78,7 @@ void main_page_redraw_inner_temperature(float temperature)
 {
     char str[3] = {'-', '-'};
     if (temperature > -10.0f && temperature <= 100.0f)
-        snprintf(str, sizeof(str), "%2.0f", temperature);
+        snprintf(str, sizeof(str), "%2.0f", temperature); // %2.0f 最大允许输出两个字节，没有小数点，也就是两位数整形
     ui_write_string(30, 192, str, mkcolor(0, 0, 0), color_bg_inner, &font54_maple_semibold);
 }
 

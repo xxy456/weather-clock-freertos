@@ -1,0 +1,11 @@
+#ifndef __CONSOLE_H__
+#define __CONSOLE_H__ 
+
+#include "bsp_usart.h"
+
+typedef void (*console_received_func_t)(uint8_t data);
+void console_init(const usart_desc_t *desc);
+void console_write(const char *str, uint32_t size);
+void console_received_register(console_received_func_t func);
+
+#endif /* __CONSOLE_H__ */

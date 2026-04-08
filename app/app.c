@@ -144,37 +144,37 @@ static void inner_update(void)
 {
     static float last_temperature, last_humidity;
 
-    if (!aht20_start_measurement())
-    {
-        log_e("[AHT20] start measurement failed");
-        return;
-    }
+    // if (!aht20_start_measurement())
+    // {
+    //     log_e("[AHT20] start measurement failed");
+    //     return;
+    // }
 
-    if (!aht20_wait_for_measurement())
-    {
-        log_e("[AHT20] wait for measurement failed");
-        return;
-    }
+    // if (!aht20_wait_for_measurement())
+    // {
+    //     log_e("[AHT20] wait for measurement failed");
+    //     return;
+    // }
 
-    float temperature = 0.0f, humidity = 0.0f;
+    float temperature = 18.0f, humidity = 30.0f;
 
-    if (!aht20_read_measurement(&temperature, &humidity))
-    {
-        log_e("[AHT20] read measurement failed");
-        return;
-    }
+    // if (!aht20_read_measurement(&temperature, &humidity))
+    // {
+    //     log_e("[AHT20] read measurement failed");
+    //     return;
+    // }
 
-    if (temperature == last_temperature && humidity == last_humidity)
-    {
-        return;
-    }
+    // if (temperature == last_temperature && humidity == last_humidity)
+    // {
+    //     return;
+    // }
 
     last_temperature = temperature;
     last_humidity = humidity;
 
-    log_i("[AHT20] Temperature: %.1f, Humidity: %.1f", temperature, humidity);
-    main_page_redraw_inner_temperature(temperature);
-    main_page_redraw_inner_humidity(humidity);
+    //log_i("[AHT20] Temperature: %.1f, Humidity: %.1f", last_temperature, last_humidity);
+    main_page_redraw_inner_temperature(last_temperature);
+    main_page_redraw_inner_humidity(last_humidity);
 }
 
 static void outdoor_update(void)

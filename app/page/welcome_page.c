@@ -1,3 +1,5 @@
+#include "font.h"
+#include "image.h"
 #include "ui.h"
 
 void welcome_page_display(void)

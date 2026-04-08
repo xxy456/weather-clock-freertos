@@ -1,26 +1,29 @@
 {
     "configurations": [
         {
-            "name": "MHProCode",
+            "name": "WTProject",
             "includePath": [
-                "app",
-                "app/component",
-                "app/font",
-                "app/image",
-                "app/page",
-                "driver/led",
-                "driver/tim_delay",
-                "driver/rtc",
-                "driver/console",
-                "driver/aht20",
-                "driver/st7789",
-                "driver/esp_at",
+                "app/**",
+                "app/componete/**",
+                "app/font/**",
+                "app/image/**",
+                "app/page/**",
+                "app/inc/**",
+                "app/weather/**",
+                "app/wifi/**",
+                "app/ui/**",
+                "app/myshellcmd/**",
+                "driver/bsp/**",
+                "driver/port/**",
+                "driver/third_party/**",
                 "firmware/cmsis/core",
                 "firmware/cmsis/device",
                 "firmware/driver/inc",
+                "third_lib/easylogger",
+                "third_lib/ringbuffer",
+                "third_lib/tlsf",
                 "third_lib/freertos/include",
                 "third_lib/freertos/portable",
-                "third_lib/easylogger/inc",
                 "third_lib/lettershell"
             ],
             "defines": [
@@ -28,10 +31,11 @@
                 "USE_STDPERIPH_DRIVER",
                 "HSE_VALUE=8000000"
             ],
+            "windowsSdkVersion": "10.0.22621.0",
             "compilerPath": "D:/gcc-arm/bin/arm-none-eabi-gcc.exe",
-            "intelliSenseMode": "windows-gcc-arm",
             "cStandard": "c99",
             "cppStandard": "c++11",
+            "intelliSenseMode": "windows-gcc-arm",
             "browse": {
                 "limitSymbolsToIncludedHeaders": true
             }

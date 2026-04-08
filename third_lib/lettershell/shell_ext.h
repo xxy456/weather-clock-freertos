@@ -13,6 +13,7 @@
 #define __SHELL_EXT_H__
 
 #include "shell.h"
+#include <stddef.h>
 
 /**
  * @brief Êı×ÖÀàĞÍ
